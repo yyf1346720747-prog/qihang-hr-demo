@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="启航人事工作台 V7.2 交互演示。用 500 人模拟企业体验年假审批、考勤核查与人力经营分析。">
+<meta name="theme-color" content="#113e35">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>启航人事工作台 · 交互演示</title>
+<style>:root{
+  font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  font-size:14px;color:#1b342c;background:#f3f6f4;
+  --pine:#103e35;--green:#12684f;--mint:#e8f4ed;--muted:#5f7369;
+  --line:#dce5df;--amber:#9e5614;--gold:#db9a44;--teal:#25896f;--red:#a54932;
+  font-variant-numeric:tabular-nums;line-height:1.55;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,dl,dd,ul,ol{margin:0}
+button,select,input{font:inherit;color:inherit;min-width:0}
+button,select{cursor:pointer}
+button,input,select{padding:8px 13px;border-radius:9px;border:1px solid #ccd9d2;background:white}
+button{font-weight:580;transition:background .13s,box-shadow .13s}
+button:hover{border-color:#8fab9d;background:#f4f8f5}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #81b6a1;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button.primary:hover{background:#0a523f}
+.quiet,.textbtn{border-color:transparent;background:none;color:var(--green)}
+.textbtn{padding:4px 0}
+.textbtn:hover,.quiet:hover{border-color:transparent;color:#094432;text-decoration:underline;background:none}
+.shell{min-height:100vh;display:grid;grid-template-columns:215px minmax(0,1fr)}
+aside{background:var(--pine);height:100vh;position:sticky;top:0;display:flex;flex-direction:column;padding:30px 16px 20px;color:#eaf7ee}
+.brand,.tenant,.actions,.pair,.person,.statlabel,.toolbar,.segment,.heading,.sheet-head,.barrow,.line,.ticket-top,.bullet{display:flex;align-items:center;gap:10px}
+.brand{font-size:22px;font-weight:700;letter-spacing:1px;margin:0 9px 24px}
+.brand svg{width:39px}
+nav{overflow-y:auto}
+nav small{display:block;color:#adc9bd;font-size:12px;margin:22px 14px 9px}
+nav button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:12px 14px;font-size:14px;border:0;background:none;color:#d2e5da;margin-bottom:4px;font-weight:500}
+nav button:hover{background:#245348;color:white}
+nav button.selected{color:#163e33;background:#ddf2df;font-weight:650}
+.ico{height:18px;width:18px;flex-shrink:0;display:inline-block;vertical-align:middle}
+nav b{margin-left:auto;font-size:12px;font-weight:500}
+.sideend{display:flex;justify-content:space-between;margin-top:auto;padding:24px 12px 0;color:#b2d1c0;font-size:12px}
+main{min-width:0}
+header{padding:14px 3.2%;display:flex;align-items:center;justify-content:space-between;background:white;border-bottom:1px solid var(--line)}
+.tenant{font-size:15px}
+.demo,.tag{display:inline-flex;align-items:center;font-weight:550;border-radius:6px;padding:3px 9px;font-size:12px;white-space:nowrap;gap:6px;color:#24684f;background:#e9f5eb}
+.demo:before,.dot{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--teal);flex:none}
+.tag.ochre{color:#905219;background:#fff0da}
+.tag.steel{color:#4a6874;background:#edf2f5}
+.actions,.toolbar{flex-wrap:wrap}
+.pair,.heading,.sheet-head,.ticket-top{justify-content:space-between}
+#workspace{width:100%;max-width:1410px;margin:auto;padding:27px 3.2% 44px}
+.heading{gap:14px;align-items:center;margin-bottom:22px}
+h1{font-size:28px;letter-spacing:-.04em;line-height:1.35}
+h2{font-size:17px;line-height:1.45}
+h3{font-size:15px}
+p,small,.muted{color:var(--muted)}
+small{font-size:12px}
+.heading p{margin-top:5px}
+h1+small{display:block;margin-top:5px}
+.heading .actions{justify-content:flex-end}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.stat,.panel,.module{background:white;border:1px solid var(--line);border-radius:14px}
+.stat{text-align:left;padding:16px 18px;font-weight:400;width:100%;min-width:0}
+button.stat:hover,.module:hover{border-color:#88b39e;box-shadow:0 4px 12px #193b2908}
+.stat strong{font-size:32px;line-height:1.25;display:block;margin:7px 0 4px;letter-spacing:-.035em}
+.statlabel{font-size:14px;color:#395c4e;font-weight:550;justify-content:space-between}
+.statlabel .ico{width:18px;height:18px;color:var(--green)}
+.stat.attention{background:#fff6e8;border-color:#f4dfc2}
+.attention strong,.attention .statlabel,.attention .ico{color:var(--amber)}
+.stat small{display:block}
+.columns{display:grid;grid-template-columns:1.14fr 1fr;gap:18px}
+.panel{min-width:0;padding:21px;margin-bottom:18px}
+.panel>.pair:first-child{margin-bottom:15px}
+.panel>.pair{gap:12px;flex-wrap:wrap}
+.panel p{line-height:1.75}
+.person{color:#163c30}
+.person strong{display:block;font-size:16px}
+.avatar{display:inline-grid;place-content:center;border-radius:50%;width:42px;height:42px;background:#cce4d8;color:#1d604b;font-size:18px;font-weight:650;flex:none}
+.ticket{padding:17px;background:#f3f8f4;border-radius:11px;border:1px solid #d9e8de}
+.ticket h3{font-size:19px;margin:15px 0 1px}
+.ticket p{margin-top:9px;color:#466454}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);margin:19px 0;gap:5px}
+.steps>span{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:6px;font-size:13px;color:#718179}
+.steps>span:not(:last-child):after{content:"";height:1px;flex:1;background:#d8e4dc;margin:0 8px}
+.steps i{width:21px;height:21px;border-radius:50%;border:1px solid #c3d2c8;font-size:12px;text-align:center;line-height:19px;font-style:normal}
+.steps .past,.steps .active{color:var(--green);font-weight:600}
+.steps .past i{background:var(--mint);border-color:var(--mint)}
+.steps .active i{background:var(--green);border-color:var(--green);color:white}
+.focus-action{width:100%;padding:10px 15px;display:flex;justify-content:center;align-items:center;gap:10px}
+.plate{display:flex;gap:9%;align-items:center;margin:7px 0 18px}
+.donut{width:116px;aspect-ratio:1;position:relative;display:grid;place-content:center;border-radius:50%;flex-shrink:0}
+.donut:before{content:"";background:white;border-radius:50%;position:absolute;inset:15px}
+.donut div{position:relative;text-align:center}
+.donut strong{display:block;line-height:1.2;font-size:26px}
+.legend{flex:1;min-width:105px}
+.legend button,.barrow{padding:5px 0;background:transparent;border:0;width:100%;display:flex;align-items:center;gap:9px;text-align:left;font-weight:400}
+.legend button:hover,.barrow:hover{background:#f5f9f6}
+.legend b{margin-left:auto}
+.barrow{font-size:13px;line-height:1.4}
+.barrow .name{width:48px;flex-shrink:0}
+.bar{flex:1;overflow:hidden;height:8px;border-radius:4px;background:#edf1ed}
+.bar i{display:block;height:100%;border-radius:inherit;background:var(--teal)}
+.barrow b{min-width:29px;text-align:right}
+.overview-bottom{display:grid;grid-template-columns:.95fr 1.1fr;gap:30px;align-items:center}
+.accent{color:var(--green)}
+.metric-big{font-weight:650;font-size:27px;letter-spacing:-.03em;line-height:1.4}
+.metric-big+span{margin-left:10px;font-size:13px;color:var(--muted)}
+.note{background:#edf5ef;border-radius:10px;color:#365d4d;padding:12px 15px;line-height:1.7;margin:14px 0}
+.note.amber{background:#fff5e6;color:#765022}
+.note strong{display:block;margin-bottom:4px}
+#sheet{width:min(560px,94vw);max-height:90vh;color:inherit;padding:0;border:1px solid #c8d6ce;border-radius:18px;box-shadow:0 22px 95px #0c302531}
+#sheet::backdrop{background:#0c2f285e}
+.sheet-head{padding:18px 23px 15px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1;background:white}
+.sheet-head h2{font-size:19px}
+.x{font-size:23px;line-height:1.2;padding:1px 7px;border-color:transparent;color:#486257}
+#details{padding:20px 23px 24px}
+#details>p{margin:10px 0}
+#details>.actions{justify-content:flex-end;margin-top:19px}
+#details h3:not(:first-child){margin:16px 0 8px}
+dl{display:grid;grid-template-columns:minmax(80px,1fr) 2.15fr;margin:12px 0}
+dt,dd{border-bottom:1px solid #e8eeea;padding:8px 0}
+dt{color:var(--muted)}
+dd{overflow-wrap:anywhere}
+.mini{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+.mini span{flex:1;min-width:90px;background:#f3f7f4;border-radius:9px;padding:12px;color:#547163;font-size:13px}
+.mini b{display:block;font-size:19px;color:#1a4335;font-weight:630}
+.option{display:block;margin:14px 0;font-weight:560}
+.option select,.option input{display:block;width:100%;margin-top:6px;font-weight:450}
+input[type=range]{accent-color:var(--green);padding:3px 0;border:0}
+#notice{position:fixed;right:22px;bottom:18px;max-width:86vw;background:var(--pine);color:white;border-radius:10px;padding:12px 16px;box-shadow:0 6px 15px #0001;z-index:5}
+#notice:empty{display:none}
+.empty{padding:25px 15px;text-align:center;color:var(--muted)}
+.record{display:flex;align-items:center;padding:15px 0;gap:12px;border-bottom:1px solid #e8ede9}
+.record:last-child{border:0}
+.record>.meta{flex:1;min-width:0}
+.meta small{display:block;margin-top:2px}
+.record .avatar{width:37px;height:37px;font-size:15px}
+.record .link{flex-shrink:0}
+.toolbar{margin-bottom:15px}
+.toolbar input,.toolbar select{max-width:100%}
+.toolbar label{font-size:13px;color:var(--muted)}
+.pager{display:flex;align-items:center;gap:12px;justify-content:flex-end;margin-top:16px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:13px}
+td,th{padding:9px 11px;border-bottom:1px solid #e8ede9}
+th{color:#536960;background:#f2f6f3}
+td.small{font-size:12px}
+.numerals{text-align:right}
+.highlight td{background:#eef7f0;color:var(--green)}
+.segment{gap:2px;background:#eff3ef;padding:4px;border-radius:9px;flex-wrap:wrap}
+.segment button{color:#567066;background:transparent;border:1px solid transparent;font-size:13px;padding:6px 10px}
+.segment button.current{background:white;border-color:#d7e4dc;color:#184635;box-shadow:0 2px 3px #143b2510}
+.module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.module{display:flex;align-items:center;gap:15px;text-align:left;padding:21px 18px;min-height:112px}
+.module span{display:block;flex:1;min-width:0}
+.module b{display:block;margin-bottom:6px;font-size:16px}
+.module small{font-size:13px;line-height:1.7;font-weight:400}
+.module .ico{width:23px;height:23px;color:var(--teal)}
+.module i{font-size:22px;font-style:normal;color:var(--green)}
+.tip{margin:14px 0 4px;font-size:13px;color:var(--muted)}
+.ledger{margin:16px 0 0;padding-left:20px}
+.ledger li{padding:4px 0}
+h2 small{font-weight:400;margin-left:8px}
+button .ico{pointer-events:none}
+@media (max-width:1100px){
+ .shell{grid-template-columns:175px minmax(0,1fr)}
+ aside{padding:22px 10px}.brand{font-size:19px}.brand svg{width:33px}
+ .columns{grid-template-columns:1fr 1fr;gap:13px}.panel{padding:16px}
+ .stats{gap:11px}.stat{padding:15px 13px}.stat strong{font-size:28px}.steps>span{font-size:12px}.steps>span:not(:last-child):after{margin:0 2px}
+}
+@media (max-width:900px){
+ .shell{display:block}
+ aside{position:fixed;bottom:0;top:auto;left:0;width:100%;padding:5px 6px max(5px,env(safe-area-inset-bottom));background:white;height:auto;z-index:3;border-top:1px solid var(--line)}
+ .brand,.sideend,nav small,nav b{display:none}
+ nav{display:flex;align-items:stretch;justify-content:space-between}
+ nav button{margin:0;display:flex;flex:1;padding:7px 2px;justify-content:center;flex-direction:column;gap:3px;font-size:12px;color:#455f53;white-space:nowrap}
+ nav button.selected{background:var(--mint);color:var(--green)}
+ nav button:hover{color:var(--green);background:#edf4ef}
+ #workspace{padding:20px 18px calc(94px + env(safe-area-inset-bottom))}
+ #notice{bottom:88px}
+ header{padding:12px 17px}
+ .heading{margin-bottom:16px}
+}
+@media(max-width:700px){
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:13px}
+ .columns,.module-grid,.overview-bottom{grid-template-columns:1fr;gap:0}
+ .overview-bottom{gap:14px}
+ .module{min-height:auto;margin-bottom:12px;padding:15px}
+ h1{font-size:24px}h2{font-size:16px}
+ .panel{padding:15px;margin-bottom:13px}
+ .stat{padding:11px 13px}
+ .stat strong{font-size:26px;margin:2px 0}
+ .stat small{font-size:11px}
+ .tenant strong{font-size:0}.tenant strong:after{font-size:16px;content:"启航人事"}
+ .tenant{gap:6px}.demo{font-size:11px;padding:3px 5px}.demo:before{display:none}
+ .heading{flex-wrap:wrap;gap:11px}
+ .heading p{font-size:13px;margin-top:3px}
+ #workspace{padding:16px 12px calc(82px + env(safe-area-inset-bottom))}
+ header{padding:10px 12px}header .actions{gap:2px}header button{font-size:12px;padding:7px}
+ .toolbar{gap:8px}.toolbar input{width:100%}
+ .toolbar select{max-width:100%;padding:7px 8px}
+ .steps{margin:15px 0}.steps>span{font-size:12px;gap:4px}
+ .record{gap:8px;padding:12px 0}.record button{font-size:13px;padding:6px 9px}
+ .record .tag{padding:3px 6px;font-size:11px}
+ .record .avatar{display:none}
+ .record .meta{font-size:13px}.meta small{font-size:11px}
+ .ticket{padding:14px}.ticket h3{margin:10px 0 3px}
+ .plate{gap:12%}
+ .donut{width:111px}
+ .sheet-head{padding:15px 16px 11px}
+ #details{padding:15px 16px 18px}
+ .mini{gap:5px}.mini span{padding:9px;min-width:70px;font-size:12px}.mini b{font-size:17px}
+ td,th{padding:8px 9px}
+ .segment button{font-size:12px;padding:6px 7px}
+}
+@media(max-width:360px){.stat small{font-size:10px}.steps i{display:none}.steps>span{gap:0}.record{flex-wrap:wrap}.record .tag{white-space:normal}.record .meta{min-width:110px}.tenant .demo{display:none}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+@media(max-width:380px){nav button{font-size:11px;padding:7px 0}.plate{gap:6%}.legend button{gap:5px;font-size:13px}}
+@media(max-width:340px){nav button{font-size:10px}.donut{width:95px}.donut:before{inset:12px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#e6f6eb"/><path fill="#125445" d="M8 30 27 7l-5 23H8zm18 0 4-17 10 17H26z"/><path d="M8 34q5 4 10 0 5 4 10 0 5 4 11 0" fill="none" stroke="#125445" stroke-width="2.7" stroke-linecap="round"/></svg>
+      <span>启航人事</span>
+    </div>
+    <nav id="nav" aria-label="工作台导航"></nav>
+    <div class="sideend"><span>人事工作台</span><b>V7.2</b></div>
+  </aside>
+  <main>
+    <header>
+      <div class="tenant"><strong>启航智能科技有限公司</strong><span class="demo">模拟体验</span></div>
+      <div class="actions"><button class="quiet" data-do="guide">体验说明</button><button data-do="reset" id="reset">重置演示</button></div>
+    </header>
+    <div id="workspace">
+      <noscript>请在浏览器中启用 JavaScript，体验审批和数据分析。</noscript>
+    </div>
+  </main>
+</div>
+<dialog id="sheet" aria-labelledby="title">
+  <div class="sheet-head"><h2 id="title"></h2><button data-do="close" class="x" aria-label="关闭">×</button></div>
+  <div id="details"></div>
+</dialog>
+<div id="notice" role="status" aria-live="polite"></div>
+<script type="application/json" id="sample">{"people":[{"id":"QH0001","name":"林知远","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"销售部","team":"销售组","job":"销售经理","manager":""}],"quota":10,"used":0},{"id":"QH0002","name":"陈思雨","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0003","name":"周亦辰","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":1.0},{"id":"QH0004","name":"许清妍","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0005","name":"苏子谦","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0006","name":"王嘉宁","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0007","name":"刘若桐","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0008","name":"沈子墨","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"生产部","team":"装配一班","job":"生产技术员","manager":"QH0220"},{"day":"2026-10-01","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0009","name":"叶知远","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0010","name":"吴安然","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0011","name":"郑佳音","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0012","name":"何泽川","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0013","name":"郭可欣","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0014","name":"韩子涵","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0015","name":"梁星宇","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0016","name":"方明熙","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0017","name":"唐景行","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0018","name":"罗晓彤","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0019","name":"高云舒","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0020","name":"邓致远","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0021","name":"曹予安","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0022","name":"徐思雨","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0023","name":"余亦辰","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0024","name":"田清妍","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0025","name":"姚子谦","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0026","name":"董嘉宁","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0027","name":"胡若桐","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0028","name":"江子墨","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0029","name":"黎知远","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0030","name":"蒋安然","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0031","name":"林泽川","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0032","name":"陈可欣","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0033","name":"周子涵","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0034","name":"许星宇","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0035","name":"苏明熙","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0036","name":"王景行","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0037","name":"刘晓彤","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0038","name":"沈云舒","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0039","name":"叶致远","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0040","name":"吴予安","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0041","name":"郑思雨","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0042","name":"何亦辰","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0043","name":"郭清妍","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0044","name":"韩子谦","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0045","name":"梁嘉宁","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0046","name":"方若桐","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0047","name":"唐子墨","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0048","name":"罗知远","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0049","name":"高安然","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0050","name":"邓佳音","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0051","name":"曹泽川","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0052","name":"徐可欣","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0053","name":"余子涵","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0054","name":"田星宇","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0055","name":"姚明熙","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0056","name":"董景行","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0057","name":"胡晓彤","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0058","name":"江云舒","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0059","name":"黎致远","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0060","name":"蒋予安","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0061","name":"林亦辰","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0062","name":"陈清妍","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0063","name":"周子谦","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0064","name":"许嘉宁","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0065","name":"苏若桐","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0066","name":"王子墨","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0067","name":"刘知远","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0068","name":"沈安然","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0069","name":"叶佳音","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0070","name":"吴泽川","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0071","name":"郑可欣","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0072","name":"何子涵","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0073","name":"郭星宇","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0074","name":"韩明熙","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0075","name":"梁景行","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0076","name":"方晓彤","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0077","name":"唐云舒","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0078","name":"罗致远","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0079","name":"高予安","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0080","name":"邓思雨","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0081","name":"曹亦辰","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0082","name":"徐清妍","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0083","name":"余子谦","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0084","name":"田嘉宁","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0085","name":"姚若桐","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0086","name":"董子墨","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0087","name":"胡知远","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0088","name":"江安然","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0089","name":"黎佳音","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0090","name":"蒋泽川","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"销售部","team":"销售组","job":"渠道专员","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0091","name":"林子涵","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"销售部","team":"销售组","job":"商务代表","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0092","name":"陈星宇","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"销售部","team":"销售组","job":"客户经理","manager":"QH0001"}],"quota":10,"used":0},{"id":"QH0093","name":"周明熙","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"研发部","team":"研发组","job":"研发经理","manager":""}],"quota":10,"used":0},{"id":"QH0094","name":"许景行","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0095","name":"苏晓彤","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0096","name":"王云舒","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0097","name":"刘致远","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0098","name":"沈予安","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0099","name":"叶思雨","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0100","name":"吴亦辰","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0101","name":"郑清妍","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0102","name":"何子谦","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0103","name":"郭嘉宁","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0104","name":"韩若桐","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0105","name":"梁子墨","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0106","name":"方知远","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0107","name":"唐安然","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0108","name":"罗佳音","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0109","name":"高泽川","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0110","name":"邓可欣","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0111","name":"曹子涵","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0112","name":"徐星宇","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0113","name":"余明熙","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0114","name":"田景行","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0115","name":"姚晓彤","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0116","name":"董云舒","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0117","name":"胡致远","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0118","name":"江予安","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0119","name":"黎思雨","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0120","name":"蒋亦辰","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0121","name":"林子谦","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0122","name":"陈嘉宁","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0123","name":"周若桐","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0124","name":"许子墨","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0125","name":"苏知远","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0126","name":"王安然","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0127","name":"刘佳音","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0128","name":"沈泽川","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0129","name":"叶可欣","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0130","name":"吴子涵","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0131","name":"郑星宇","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0132","name":"何明熙","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0133","name":"郭景行","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0134","name":"韩晓彤","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0135","name":"梁云舒","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0136","name":"方致远","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0137","name":"唐予安","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0138","name":"罗思雨","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0139","name":"高亦辰","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0140","name":"邓清妍","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0141","name":"曹子谦","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0142","name":"徐嘉宁","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0143","name":"余若桐","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0144","name":"田子墨","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0145","name":"姚知远","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0146","name":"董安然","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0147","name":"胡佳音","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0148","name":"江泽川","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0149","name":"黎可欣","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0150","name":"蒋子涵","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0151","name":"林明熙","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0152","name":"陈景行","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0153","name":"周晓彤","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0154","name":"许云舒","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0155","name":"苏致远","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0156","name":"王予安","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0157","name":"刘思雨","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0158","name":"沈亦辰","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0159","name":"叶清妍","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0160","name":"吴子谦","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0161","name":"郑嘉宁","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0162","name":"何若桐","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0163","name":"郭子墨","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0164","name":"韩知远","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0165","name":"梁安然","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0166","name":"方佳音","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0167","name":"唐泽川","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0168","name":"罗可欣","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0169","name":"高子涵","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0170","name":"邓星宇","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0171","name":"曹明熙","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0172","name":"徐景行","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0173","name":"余晓彤","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0174","name":"田云舒","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0175","name":"姚致远","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0176","name":"董予安","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0177","name":"胡思雨","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0178","name":"江亦辰","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0179","name":"黎清妍","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0180","name":"蒋子谦","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0181","name":"林若桐","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0182","name":"陈子墨","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0183","name":"周知远","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0184","name":"许安然","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0185","name":"苏佳音","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0186","name":"王泽川","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0187","name":"刘可欣","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0188","name":"沈子涵","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0189","name":"叶星宇","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0190","name":"吴明熙","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0191","name":"郑景行","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0192","name":"何晓彤","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0193","name":"郭云舒","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0194","name":"韩致远","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0195","name":"梁予安","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0196","name":"方思雨","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0197","name":"唐亦辰","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0198","name":"罗清妍","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0199","name":"高子谦","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0200","name":"邓嘉宁","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0201","name":"曹若桐","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0202","name":"徐子墨","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0203","name":"余知远","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0204","name":"田安然","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0205","name":"姚佳音","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0206","name":"董泽川","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0207","name":"胡可欣","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0208","name":"江子涵","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0209","name":"黎星宇","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0210","name":"蒋明熙","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0211","name":"林晓彤","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0212","name":"陈云舒","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0213","name":"周致远","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0214","name":"许予安","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0215","name":"苏思雨","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0216","name":"王亦辰","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0217","name":"刘清妍","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"研发部","team":"研发组","job":"软件工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0218","name":"沈子谦","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"研发部","team":"研发组","job":"测试工程师","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0219","name":"叶嘉宁","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"研发部","team":"研发组","job":"产品经理","manager":"QH0093"}],"quota":10,"used":0},{"id":"QH0220","name":"吴若桐","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"生产部","team":"生产组","job":"生产经理","manager":""}],"quota":10,"used":0},{"id":"QH0221","name":"郑子墨","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"生产部","team":"装配夜班","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0222","name":"何知远","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"生产部","team":"装配夜班","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0223","name":"郭安然","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0224","name":"韩佳音","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0225","name":"梁泽川","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0226","name":"方可欣","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0227","name":"唐子涵","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0228","name":"罗星宇","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0229","name":"高明熙","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0230","name":"邓景行","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0231","name":"曹晓彤","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0232","name":"徐云舒","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0233","name":"余致远","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0234","name":"田予安","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0235","name":"姚思雨","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0236","name":"董亦辰","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0237","name":"胡清妍","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0238","name":"江子谦","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0239","name":"黎嘉宁","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0240","name":"蒋若桐","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0241","name":"林知远","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0242","name":"陈安然","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0243","name":"周佳音","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0244","name":"许泽川","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0245","name":"苏可欣","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0246","name":"王子涵","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0247","name":"刘星宇","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0248","name":"沈明熙","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0249","name":"叶景行","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0250","name":"吴晓彤","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0251","name":"郑云舒","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0252","name":"何致远","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0253","name":"郭予安","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0254","name":"韩思雨","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0255","name":"梁亦辰","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0256","name":"方清妍","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0257","name":"唐子谦","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0258","name":"罗嘉宁","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0259","name":"高若桐","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0260","name":"邓子墨","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0261","name":"曹知远","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0262","name":"徐安然","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0263","name":"余佳音","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0264","name":"田泽川","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0265","name":"姚可欣","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0266","name":"董子涵","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0267","name":"胡星宇","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0268","name":"江明熙","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0269","name":"黎景行","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0270","name":"蒋晓彤","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0271","name":"林致远","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0272","name":"陈予安","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0273","name":"周思雨","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0274","name":"许亦辰","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0275","name":"苏清妍","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0276","name":"王子谦","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0277","name":"刘嘉宁","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0278","name":"沈若桐","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0279","name":"叶子墨","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0280","name":"吴知远","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0281","name":"郑安然","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0282","name":"何佳音","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0283","name":"郭泽川","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0284","name":"韩可欣","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0285","name":"梁子涵","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0286","name":"方星宇","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0287","name":"唐明熙","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0288","name":"罗景行","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0289","name":"高晓彤","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0290","name":"邓云舒","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0291","name":"曹致远","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0292","name":"徐予安","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0293","name":"余思雨","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0294","name":"田亦辰","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0295","name":"姚清妍","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0296","name":"董子谦","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0297","name":"胡嘉宁","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0298","name":"江若桐","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0299","name":"黎子墨","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0300","name":"蒋知远","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0301","name":"林佳音","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0302","name":"陈泽川","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0303","name":"周可欣","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0304","name":"许子涵","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0305","name":"苏星宇","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0306","name":"王明熙","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0307","name":"刘景行","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0308","name":"沈晓彤","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0309","name":"叶云舒","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0310","name":"吴致远","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0311","name":"郑予安","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0312","name":"何思雨","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0313","name":"郭亦辰","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0314","name":"韩清妍","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0315","name":"梁子谦","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0316","name":"方嘉宁","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0317","name":"唐若桐","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0318","name":"罗子墨","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0319","name":"高知远","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0320","name":"邓安然","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0321","name":"曹佳音","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0322","name":"徐泽川","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0323","name":"余可欣","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0324","name":"田子涵","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0325","name":"姚星宇","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0326","name":"董明熙","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0327","name":"胡景行","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0328","name":"江晓彤","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0329","name":"黎云舒","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0330","name":"蒋致远","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0331","name":"林思雨","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0332","name":"陈亦辰","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0333","name":"周清妍","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0334","name":"许子谦","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0335","name":"苏嘉宁","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0336","name":"王若桐","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0337","name":"刘子墨","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0338","name":"沈知远","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0339","name":"叶安然","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0340","name":"吴佳音","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0341","name":"郑泽川","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0342","name":"何可欣","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0343","name":"郭子涵","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0344","name":"韩星宇","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0345","name":"梁明熙","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0346","name":"方景行","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0347","name":"唐晓彤","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0348","name":"罗云舒","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0349","name":"高致远","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0350","name":"邓予安","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0351","name":"曹思雨","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0352","name":"徐亦辰","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0353","name":"余清妍","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0354","name":"田子谦","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0355","name":"姚嘉宁","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0356","name":"董若桐","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0357","name":"胡子墨","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0358","name":"江知远","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0359","name":"黎安然","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0360","name":"蒋佳音","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0361","name":"林可欣","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0362","name":"陈子涵","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0363","name":"周星宇","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0364","name":"许明熙","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0365","name":"苏景行","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0366","name":"王晓彤","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0367","name":"刘云舒","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0368","name":"沈致远","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0369","name":"叶予安","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0370","name":"吴思雨","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0371","name":"郑亦辰","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0372","name":"何清妍","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0373","name":"郭子谦","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0374","name":"韩嘉宁","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0375","name":"梁若桐","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0376","name":"方子墨","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0377","name":"唐知远","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0378","name":"罗安然","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0379","name":"高佳音","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0380","name":"邓泽川","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0381","name":"曹可欣","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0382","name":"徐子涵","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0383","name":"余星宇","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0384","name":"田明熙","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0385","name":"姚景行","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0386","name":"董晓彤","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0387","name":"胡云舒","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0388","name":"江致远","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0389","name":"黎予安","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0390","name":"蒋思雨","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0391","name":"林清妍","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0392","name":"陈子谦","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0393","name":"周嘉宁","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0394","name":"许若桐","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0395","name":"苏子墨","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0396","name":"王知远","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0397","name":"刘安然","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0398","name":"沈佳音","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0399","name":"叶泽川","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0400","name":"吴可欣","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0401","name":"郑子涵","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0402","name":"何星宇","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0403","name":"郭明熙","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0404","name":"韩景行","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0405","name":"梁晓彤","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0406","name":"方云舒","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0407","name":"唐致远","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0408","name":"罗予安","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0409","name":"高思雨","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0410","name":"邓亦辰","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0411","name":"曹清妍","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0412","name":"徐子谦","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0413","name":"余嘉宁","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0414","name":"田若桐","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0415","name":"姚子墨","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0416","name":"董知远","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0417","name":"胡安然","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"生产部","team":"生产组","job":"质量专员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0418","name":"江佳音","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"生产部","team":"生产组","job":"生产技术员","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0419","name":"黎泽川","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"生产部","team":"生产组","job":"工艺工程师","manager":"QH0220"}],"quota":10,"used":0},{"id":"QH0420","name":"蒋可欣","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"职能部","team":"职能组","job":"职能负责人","manager":""}],"quota":10,"used":0},{"id":"QH0421","name":"林星宇","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0422","name":"陈明熙","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0423","name":"周景行","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0424","name":"许晓彤","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0425","name":"苏云舒","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0426","name":"王致远","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0427","name":"刘予安","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0428","name":"沈思雨","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0429","name":"叶亦辰","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0430","name":"吴清妍","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0431","name":"郑子谦","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0432","name":"何嘉宁","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0433","name":"郭若桐","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0434","name":"韩子墨","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0435","name":"梁知远","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0436","name":"方安然","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0437","name":"唐佳音","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0438","name":"罗泽川","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0439","name":"高可欣","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0440","name":"邓子涵","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0441","name":"曹星宇","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0442","name":"徐明熙","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0443","name":"余景行","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0444","name":"田晓彤","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0445","name":"姚云舒","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0446","name":"董致远","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0447","name":"胡予安","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0448","name":"江思雨","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0449","name":"黎亦辰","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0450","name":"蒋清妍","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0451","name":"林嘉宁","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0452","name":"陈若桐","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0453","name":"周子墨","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0454","name":"许知远","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0455","name":"苏安然","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0456","name":"王佳音","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0457","name":"刘泽川","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0458","name":"沈可欣","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0459","name":"叶子涵","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0460","name":"吴星宇","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0461","name":"郑明熙","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0462","name":"何景行","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0463","name":"郭晓彤","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0464","name":"韩云舒","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0465","name":"梁致远","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0466","name":"方予安","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0467","name":"唐思雨","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0468","name":"罗亦辰","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0469","name":"高清妍","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0470","name":"邓子谦","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0471","name":"曹嘉宁","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0472","name":"徐若桐","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0473","name":"余子墨","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0474","name":"田知远","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0475","name":"姚安然","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0476","name":"董佳音","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0477","name":"胡泽川","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0478","name":"江可欣","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0479","name":"黎子涵","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0480","name":"蒋星宇","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0481","name":"林景行","joined":"2022-01-08","history":[{"day":"2022-01-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0482","name":"陈晓彤","joined":"2023-02-08","history":[{"day":"2023-02-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0483","name":"周云舒","joined":"2024-03-08","history":[{"day":"2024-03-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0484","name":"许致远","joined":"2025-04-08","history":[{"day":"2025-04-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0485","name":"苏予安","joined":"2022-05-08","history":[{"day":"2022-05-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0486","name":"王思雨","joined":"2023-06-08","history":[{"day":"2023-06-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0487","name":"刘亦辰","joined":"2024-07-08","history":[{"day":"2024-07-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0488","name":"沈清妍","joined":"2025-08-08","history":[{"day":"2025-08-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0489","name":"叶子谦","joined":"2022-09-08","history":[{"day":"2022-09-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0490","name":"吴嘉宁","joined":"2023-10-08","history":[{"day":"2023-10-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0491","name":"郑若桐","joined":"2024-01-08","history":[{"day":"2024-01-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0492","name":"何子墨","joined":"2025-02-08","history":[{"day":"2025-02-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0493","name":"郭知远","joined":"2022-03-08","history":[{"day":"2022-03-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0494","name":"韩安然","joined":"2023-04-08","history":[{"day":"2023-04-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0495","name":"梁佳音","joined":"2024-05-08","history":[{"day":"2024-05-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0496","name":"方泽川","joined":"2025-06-08","history":[{"day":"2025-06-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0497","name":"唐可欣","joined":"2022-07-08","history":[{"day":"2022-07-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0498","name":"罗子涵","joined":"2023-08-08","history":[{"day":"2023-08-08","dept":"职能部","team":"职能组","job":"行政专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0499","name":"高星宇","joined":"2024-09-08","history":[{"day":"2024-09-08","dept":"职能部","team":"职能组","job":"人力资源专员","manager":"QH0420"}],"quota":10,"used":0},{"id":"QH0500","name":"邓明熙","joined":"2025-10-08","history":[{"day":"2025-10-08","dept":"职能部","team":"职能组","job":"财务专员","manager":"QH0420"}],"quota":10,"used":0}],"cases":[{"emp":"QH0008","status":"时段异常","owner":"林知远","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:15"},{"emp":"QH0019","status":"未登记","owner":"林知远","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"","cout":""},{"emp":"QH0020","status":"时段异常","owner":"林知远","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:20"},{"emp":"QH0022","status":"缺一条卡","owner":"林知远","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T08:45","cout":""},{"emp":"QH0031","status":"时段异常","owner":"林知远","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:08"},{"emp":"QH0043","status":"时段异常","owner":"林知远","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:13"},{"emp":"QH0047","status":"缺一条卡","owner":"林知远","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T08:55","cout":""},{"emp":"QH0054","status":"未登记","owner":"林知远","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"","cout":""},{"emp":"QH0055","status":"时段异常","owner":"林知远","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:18"},{"emp":"QH0066","status":"未登记","owner":"林知远","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"","cout":""},{"emp":"QH0072","status":"缺一条卡","owner":"林知远","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T08:48","cout":""},{"emp":"QH0078","status":"时段异常","owner":"林知远","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:11"},{"emp":"QH0090","status":"时段异常","owner":"林知远","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:16"},{"emp":"QH0097","status":"缺一条卡","owner":"周明熙","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T08:58","cout":""},{"emp":"QH0101","status":"未登记","owner":"周明熙","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"","cout":""},{"emp":"QH0102","status":"时段异常","owner":"周明熙","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:21"},{"emp":"QH0113","status":"时段异常","owner":"周明熙","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:09"},{"emp":"QH0122","status":"缺一条卡","owner":"周明熙","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T08:51","cout":""},{"emp":"QH0125","status":"时段异常","owner":"周明熙","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:14"},{"emp":"QH0136","status":"未登记","owner":"周明熙","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"","cout":""},{"emp":"QH0137","status":"时段异常","owner":"周明熙","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:19"},{"emp":"QH0147","status":"缺一条卡","owner":"周明熙","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T08:44","cout":""},{"emp":"QH0148","status":"未登记","owner":"周明熙","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"","cout":""},{"emp":"QH0160","status":"时段异常","owner":"周明熙","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:12"},{"emp":"QH0171","status":"未登记","owner":"周明熙","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"","cout":""},{"emp":"QH0172","status":"时段异常","owner":"周明熙","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:17"},{"emp":"QH0183","status":"未登记","owner":"周明熙","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"","cout":""},{"emp":"QH0195","status":"时段异常","owner":"周明熙","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:10"},{"emp":"QH0196","status":"缺一条卡","owner":"周明熙","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T08:52","cout":""},{"emp":"QH0207","status":"时段异常","owner":"周明熙","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:15"},{"emp":"QH0218","status":"未登记","owner":"周明熙","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"","cout":""},{"emp":"QH0219","status":"时段异常","owner":"周明熙","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:20"},{"emp":"QH0222","status":"时段异常","owner":"吴若桐","shift":"生产夜班","expected":["2026-12-09T22:00","2026-12-10T06:00"],"cin":"2026-12-09T08:45","cout":"2026-12-09T18:02"},{"emp":"QH0230","status":"时段异常","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:08"},{"emp":"QH0242","status":"时段异常","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:13"},{"emp":"QH0246","status":"缺一条卡","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T08:55","cout":""},{"emp":"QH0253","status":"未登记","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"","cout":""},{"emp":"QH0254","status":"时段异常","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:18"},{"emp":"QH0265","status":"未登记","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"","cout":""},{"emp":"QH0271","status":"缺一条卡","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T08:48","cout":""},{"emp":"QH0277","status":"时段异常","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:11"},{"emp":"QH0289","status":"时段异常","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:16"},{"emp":"QH0296","status":"缺一条卡","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T08:58","cout":""},{"emp":"QH0300","status":"未登记","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"","cout":""},{"emp":"QH0301","status":"时段异常","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:21"},{"emp":"QH0312","status":"时段异常","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:09"},{"emp":"QH0321","status":"缺一条卡","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T08:51","cout":""},{"emp":"QH0324","status":"时段异常","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:14"},{"emp":"QH0335","status":"未登记","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"","cout":""},{"emp":"QH0336","status":"时段异常","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:19"},{"emp":"QH0346","status":"缺一条卡","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T08:44","cout":""},{"emp":"QH0347","status":"未登记","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"","cout":""},{"emp":"QH0359","status":"时段异常","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:12"},{"emp":"QH0370","status":"未登记","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"","cout":""},{"emp":"QH0371","status":"时段异常","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:17"},{"emp":"QH0382","status":"未登记","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"","cout":""},{"emp":"QH0394","status":"时段异常","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:10"},{"emp":"QH0395","status":"缺一条卡","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T08:52","cout":""},{"emp":"QH0406","status":"时段异常","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:15"},{"emp":"QH0417","status":"未登记","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"","cout":""},{"emp":"QH0418","status":"时段异常","owner":"吴若桐","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:20"},{"emp":"QH0420","status":"缺一条卡","owner":"HR 公共队列","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T08:45","cout":""},{"emp":"QH0429","status":"时段异常","owner":"蒋可欣","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:08"},{"emp":"QH0441","status":"时段异常","owner":"蒋可欣","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:13"},{"emp":"QH0445","status":"缺一条卡","owner":"蒋可欣","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T08:55","cout":""},{"emp":"QH0452","status":"未登记","owner":"蒋可欣","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"","cout":""},{"emp":"QH0453","status":"时段异常","owner":"蒋可欣","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:18"},{"emp":"QH0464","status":"未登记","owner":"蒋可欣","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"","cout":""},{"emp":"QH0470","status":"缺一条卡","owner":"蒋可欣","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T08:48","cout":""},{"emp":"QH0476","status":"时段异常","owner":"蒋可欣","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:11"},{"emp":"QH0488","status":"时段异常","owner":"蒋可欣","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:16"},{"emp":"QH0495","status":"缺一条卡","owner":"蒋可欣","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T08:58","cout":""},{"emp":"QH0499","status":"未登记","owner":"蒋可欣","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"","cout":""},{"emp":"QH0500","status":"时段异常","owner":"蒋可欣","shift":"标准日班","expected":["2026-12-09T09:00","2026-12-09T18:00"],"cin":"2026-12-09T09:13","cout":"2026-12-09T18:21"}],"requests":[{"id":"SQ-00004","emp":"QH0002","kind":"年假","reason":"休假两天，渠道跟进计划已交接。","day":"2026-12-10","end":"2026-12-11","hours":["",""],"raw":["",""],"units":2.0,"submitted":"2026-12-07"},{"id":"SQ-00005","emp":"QH0095","kind":"补卡","reason":"项目联调结束后漏签退，申请补录。","day":"2026-12-08","end":"2026-12-08","hours":["2026-12-08T08:55","2026-12-08T18:06"],"raw":["2026-12-08T08:56",""],"units":1.0,"submitted":"2026-12-07"},{"id":"SQ-00006","emp":"QH0232","kind":"事假","reason":"个人事务，已安排班组代班。","day":"2026-12-10","end":"2026-12-10","hours":["",""],"raw":["",""],"units":1.0,"submitted":"2026-12-07"},{"id":"SQ-00007","emp":"QH0427","kind":"年假","reason":"申请年假一天。","day":"2026-12-14","end":"2026-12-14","hours":["",""],"raw":["",""],"units":1.0,"submitted":"2026-12-07"}],"attendance":{"recorded":478,"review":74,"full":2,"head":500},"night":{"rawIn":"2026-12-08T21:55","rawOut":"2026-12-09T06:05","expected":["2026-12-08T22:00","2026-12-09T06:00"],"status":"normal"},"reports":{"2026Q2":{"全公司":{"opening":500,"closing":500,"hires":33,"exits":33,"transfer_in":0,"transfer_out":0,"voluntary":21,"avg_hc":500.0,"turnover":6.6000000000000005,"voluntary_rate":4.2,"target":1000.0,"actual":980.0,"attainment":98.0,"payroll_ratio":106.12244897959184,"training_per_head":236.0,"revenue_per_head":1.96},"销售部":{"opening":100,"closing":100,"hires":10,"exits":10,"transfer_in":0,"transfer_out":0,"voluntary":7,"avg_hc":100.0,"turnover":10.0,"voluntary_rate":7.000000000000001,"target":1000.0,"actual":980.0,"attainment":98.0,"payroll_ratio":29.591836734693878,"training_per_head":300.0,"revenue_per_head":9.8},"生产部":{"opening":200,"closing":198,"hires":11,"exits":13,"transfer_in":0,"transfer_out":0,"voluntary":8,"avg_hc":199.0,"turnover":6.532663316582915,"voluntary_rate":4.0201005025125625,"target":0.0,"actual":0.0,"attainment":null,"payroll_ratio":null,"training_per_head":145.7286432160804,"revenue_per_head":0.0},"研发部":{"opening":120,"closing":122,"hires":8,"exits":6,"transfer_in":0,"transfer_out":0,"voluntary":4,"avg_hc":121.0,"turnover":4.958677685950414,"voluntary_rate":3.3057851239669422,"target":0.0,"actual":0.0,"attainment":null,"payroll_ratio":null,"training_per_head":396.6942148760331,"revenue_per_head":0.0},"职能部":{"opening":80,"closing":80,"hires":4,"exits":4,"transfer_in":0,"transfer_out":0,"voluntary":2,"avg_hc":80.0,"turnover":5.0,"voluntary_rate":2.5,"target":0.0,"actual":0.0,"attainment":null,"payroll_ratio":null,"training_per_head":137.5,"revenue_per_head":0.0}},"2026Q3":{"全公司":{"opening":500,"closing":500,"hires":34,"exits":34,"transfer_in":1,"transfer_out":1,"voluntary":23,"avg_hc":500.0,"turnover":6.800000000000001,"voluntary_rate":4.6,"target":1200.0,"actual":1080.0,"attainment":90.0,"payroll_ratio":97.96296296296296,"training_per_head":260.0,"revenue_per_head":2.16},"销售部":{"opening":100,"closing":92,"hires":8,"exits":16,"transfer_in":0,"transfer_out":0,"voluntary":12,"avg_hc":96.0,"turnover":16.666666666666664,"voluntary_rate":12.5,"target":1200.0,"actual":1080.0,"attainment":90.0,"payroll_ratio":26.296296296296294,"training_per_head":250.0,"revenue_per_head":11.25},"生产部":{"opening":198,"closing":200,"hires":12,"exits":9,"transfer_in":0,"transfer_out":1,"voluntary":5,"avg_hc":199.0,"turnover":4.522613065326634,"voluntary_rate":2.512562814070352,"target":0.0,"actual":0.0,"attainment":null,"payroll_ratio":null,"training_per_head":185.92964824120602,"revenue_per_head":0.0},"研发部":{"opening":122,"closing":127,"hires":9,"exits":5,"transfer_in":1,"transfer_out":0,"voluntary":3,"avg_hc":124.5,"turnover":4.016064257028113,"voluntary_rate":2.4096385542168677,"target":0.0,"actual":0.0,"attainment":null,"payroll_ratio":null,"training_per_head":453.8152610441767,"revenue_per_head":0.0},"职能部":{"opening":80,"closing":81,"hires":5,"exits":4,"transfer_in":0,"transfer_out":0,"voluntary":3,"avg_hc":80.5,"turnover":4.968944099378882,"voluntary_rate":3.7267080745341614,"target":0.0,"actual":0.0,"attainment":null,"payroll_ratio":null,"training_per_head":155.27950310559007,"revenue_per_head":0.0}}},"recruitment":{"inputs":{"current":12,"leaving":2,"original_approved_hc":12,"approved_hc":13,"monthly_workload":2100,"hours_per_person":140,"senior_required":2,"annual_budget":900000,"extra_rate":0.25,"requisition_approved":null,"roles":[{"name":"高级测试工程师","count":2,"monthly_salary":20000,"senior":true},{"name":"初中级测试工程师","count":1,"monthly_salary":12000,"senior":false}]},"out":{"annual_labor_cost":780000.0,"monthly_capacity_gap":280.0,"planned_hires":3},"rates":{"screened":{"numerator":40,"denominator":100,"rate":0.4},"interviewed":{"numerator":30,"denominator":40,"rate":0.75},"passed":{"numerator":3,"denominator":30,"rate":0.1},"offers":{"numerator":3,"denominator":3,"rate":1.0},"accepted":{"numerator":1,"denominator":3,"rate":0.3333333333333333},"joined":{"numerator":0,"denominator":1,"rate":0.0}}},"steps":[{"name":"订单核查","processing":0.5,"waiting":1.5,"total":2.0,"target":1},{"name":"库存确认","processing":1,"waiting":4,"total":5,"target":2},{"name":"产能评估","processing":1.5,"waiting":2.5,"total":4.0,"target":2},{"name":"经理审核","processing":0.5,"waiting":3.5,"total":4.0,"target":2},{"name":"结果反馈","processing":0.5,"waiting":0.5,"total":1.0,"target":1}],"pay":[{"id":"A","grade":"G3","fixed":7500,"min":8000.0,"max":12000.0,"gap":500.0},{"id":"B","grade":"G3","fixed":9000,"min":8000.0,"max":12000.0,"gap":0},{"id":"C","grade":"G3","fixed":11500,"min":8000.0,"max":12000.0,"gap":0},{"id":"D","grade":"G3","fixed":12500,"min":8000.0,"max":12000.0,"gap":0},{"id":"E","grade":"G4","fixed":11000,"min":12000.0,"max":18000.0,"gap":1000.0},{"id":"F","grade":"G4","fixed":15000,"min":12000.0,"max":18000.0,"gap":0}],"performance":[{"id":"P01","job":"销售专员","grade":"S","final":112.0,"bonus":24287.86,"scenario":20644.68},{"id":"P02","job":"销售专员","grade":"B","final":95.0,"bonus":16191.9,"scenario":13763.12},{"id":"P03","job":"生产主管","grade":"A","final":103.0,"bonus":23748.13,"scenario":20185.91},{"id":"P04","job":"生产主管","grade":"B","final":95.0,"bonus":19790.1,"scenario":16821.59},{"id":"P05","job":"研发工程师","grade":"A","final":105.0,"bonus":21589.21,"scenario":18350.82},{"id":"P06","job":"研发工程师","grade":"C","final":85.0,"bonus":14392.8,"scenario":12233.88}],"positions":[{"id":"P1","job":"生产经理","department":"生产","impact":5,"difficulty":4,"owner":"生产总监","backup":"授权代理","now":["B"],"soon":["C"],"later":[],"total":2},{"id":"P2","job":"研发总监","department":"研发","impact":5,"difficulty":5,"owner":"CEO","backup":"临时代理+外部搜索","now":[],"soon":["E"],"later":["F"],"total":2}],"risks":[{"risk_id":"R001","category":"工时与休假","department":"生产部","description":"部分员工延时工作较多，需核实适用工时制度、加班安排及支付情况","evidence":"考勤、排班、工资记录待交叉核验","owner":"ER负责人","score":25,"level":"高风险","due":"2026-12-12"},{"risk_id":"R002","category":"劳动合同","department":"全公司","description":"合同台账发现5条签订状态异常记录，需逐人核验","evidence":"合同台账及签署凭证","owner":"HR运营","score":20,"level":"高风险","due":"2026-12-11"},{"risk_id":"R003","category":"薪酬与加班费","department":"生产部","description":"收到3起加班费计算投诉","evidence":"员工申诉、工资明细","owner":"C&B负责人","score":16,"level":"高风险","due":"2026-12-15"},{"risk_id":"R004","category":"关键人才流失","department":"研发部","description":"4名关键研发人员表达离职意向，原因尚待面谈确认","evidence":"匿名留任访谈计划","owner":"研发HRBP","score":12,"level":"中高风险","due":"2026-12-20"},{"risk_id":"R005","category":"员工体验","department":"生产部","description":"员工满意度均分较低且eNPS为负","evidence":"员工调查汇总","owner":"HRBP","score":12,"level":"中高风险","due":"2026-12-25"}]}</script>
+<script>'use strict';
+
+// The snapshot comes exclusively from the bundled V7.2 fictional company.
+const sample = JSON.parse(document.getElementById('sample').textContent);
+const byId = id => document.getElementById(id);
+const person = new Map(sample.people.map(p => [p.id, p]));
+const staff = id => person.get(id);
+const orgAt = (p, date = '2026-12-09') => p.history.filter(h => h.day <= date).at(-1);
+const fmt = v => v.toLocaleString('zh-CN', { maximumFractionDigits: 2 });
+const pct = n => n === null ? '暂无数据' : n.toFixed(2) + '%';
+const shortDate = d => d.slice(5).replace('-', ' 月 ') + ' 日';
+const esc = value => String(value ?? '').replace(/[&<>"']/g, s => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+})[s]);
+const icons = {
+    home:'M3 3h7v8H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 15h7v6H3z',
+    approvals:'M5 4h4m6 0h4v17H5zM9 2h6v4H9zM8 13l3 3 5-6',
+    cases:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-14v6l4 2',
+    people:'M3 20c0-4 3-6 6-6s6 2 6 6M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-8a4 4 0 0 1 0 8m1 3c3 0 5 3 5 6',
+    analysis:'M3 3v18h18M8 16v-5m5 5V4m5 12V8',
+    tools:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+    back:'M21 12H3m6-6-6 6 6 6',
+    next:'M3 12h18m-6-6 6 6-6 6',
+    redo:'M4 10a8 8 0 1 1 1 7M4 4v6h6',
+    wallet:'M3 6h17v14H3zM3 6l14-3v3M21 11h-6v4h6z',
+    org:'M9 3h6v5H9zM12 8v4M5 16v-4h14v4M2 16h6v5H2zM16 16h6v5h-6z',
+    learn:'m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7',
+    risk:'M12 2l8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6z M8 12l3 3 5-6',
+    check:'M5 12l4 4L19 6'
+};
+const icon = name => `<svg class="ico" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
+const pages = {home:'工作总览', approvals:'假勤审批', cases:'考勤核查', people:'员工档案', analysis:'经营分析', tools:'专业工具'};
+const departments = ['生产部','研发部','销售部','职能部'];
+const categories = ['时段异常','未登记','缺一条卡'];
+const caseColors = ['#25896f','#e6a24e','#90aebe'];
+const blankFilters = () => ({term:'', department:'', category:'', status:'', page:1});
+function newState(){
+    return {
+        page:'home', filters:blankFilters(), date:'2026-12-09',
+        requests:sample.requests.map(r => ({...r, stage:'待主管审批'})),
+        cases:sample.cases.map(c => ({...c, state:'待处理', due:'2026-12-10', cause:'待核实', result:''})),
+        quarter:'2026Q3', dept:'全公司'
+    };
+}
+let state = newState();
+const pending = () => state.requests.filter(r => r.stage === '待主管审批');
+const unfinished = () => state.cases.filter(c => c.state !== '已办结');
+const attrs = (action, val='') => `data-do="${esc(action)}" data-value="${esc(val)}"`;
+const button = (text, action, val='', cls='') => `<button type="button" ${attrs(action,val)} class="${cls}">${esc(text)}</button>`;
+const tag = (s, tone='') => `<span class="tag ${tone}">${esc(s)}</span>`;
+const actions = html => `<div class="actions">${html}</div>`;
+const title = (label,sub,buttons='') => `<div class="heading"><div><h1>${esc(label)}</h1><p>${esc(sub)}</p></div>${buttons?actions(buttons):''}</div>`;
+const panel = (name,body,right='') => `<section class="panel"><div class="pair"><h2>${esc(name)}</h2>${right}</div>${body}</section>`;
+const note = (text,tone='') => `<div class="note ${tone}">${esc(text)}</div>`;
+const facts = arr => '<dl>'+arr.map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')+'</dl>';
+const mini = arr => '<div class="mini">'+arr.map(([k,v]) => `<span>${esc(k)}<b>${esc(v)}</b></span>`).join('')+'</div>';
+const avatar = name => `<span class="avatar" aria-hidden="true">${esc(name[0])}</span>`;
+function options(choices,selected){
+    return choices.map(v => {
+        const [k,label] = Array.isArray(v)?v:[v,v];
+        return `<option value="${esc(k)}" ${selected===k?'selected':''}>${esc(label)}</option>`;
+    }).join('');
+}
+function select(id,label,choices,selected){
+    return `<select id="${id}" aria-label="${esc(label)}">${options(choices,selected)}</select>`;
+}
+function field(id,label,choices,selected){
+    return `<label class="option">${esc(label)}${select(id,label,choices,selected)}</label>`;
+}
+function segment(action,choices,current){
+    return '<div class="segment">'+choices.map(s => button(s,action,s,s===current?'current':'')).join('')+'</div>';
+}
+function table(headers,rows){
+    return `<div class="scroll"><table><thead><tr>${headers.map(s=>`<th scope="col">${esc(s)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map(v=>`<td>${esc(v)}</td>`).join('')+'</tr>').join('')}</tbody></table></div>`;
+}
+function metric(label,value,sub,go='',tone=''){
+    const el = go?'button':'div';
+    return `<${el} class="stat ${tone}" ${go?attrs('go',go):''}><span class="statlabel">${esc(label)}${go?icon(go):''}</span><strong>${esc(value)}</strong><small>${esc(sub)}</small></${el}>`;
+}
+function toast(message){
+    const el = byId('notice');
+    el.textContent=message;
+    clearTimeout(toast.timer);
+    toast.timer=setTimeout(()=>el.textContent='',3400);
+}
+const sheet=byId('sheet');
+function openModal(label,html){
+    byId('title').textContent=label;
+    byId('details').innerHTML=html;
+    if(!sheet.open)sheet.showModal();
+    sheet.scrollTop=0;
+}
+function navigate(page,filters={}){
+    if(sheet.open)sheet.close();
+    state.page=page;
+    state.filters={...blankFilters(),...filters};
+    render();
+    window.scrollTo(0,0);
+}
+function navBar(){
+    return Object.entries(pages).map(([key,label])=>{
+        const count=key==='approvals'?pending().length:key==='cases'?unfinished().length:'';
+        const section=key==='home'?'<small>日常业务</small>':key==='analysis'?'<small>HR 分析</small>':'';
+        return section+`<button ${attrs('go',key)} ${state.page===key?'class="selected" aria-current="page"':''}>${icon(key)}${label}${count!==''?`<b>${count}</b>`:''}</button>`;
+    }).join('');
+}
+function progress(row){
+    const labels=['员工提交','主管审批','HR 复核'];
+    const current={'待主管审批':1,'待 HR 复核':2,'已复核':3,'已退回':1}[row.stage];
+    if(row.stage==='已退回')labels[1]='已退回';
+    return '<div class="steps">'+labels.map((label,i)=>
+        `<span class="${i<current?'past':i===current?'active':''}"><i>${i<current?'✓':i+1}</i>${label}</span>`
+    ).join('')+'</div>';
+}
+function requestLabel(r){
+    if(r.kind==='补卡')return '补卡 · '+shortDate(r.day);
+    return r.kind+' · '+r.units+' 天';
+}
+function requestPeriod(r){
+    return shortDate(r.day)+(r.end!==r.day?' 至 '+shortDate(r.end):'')+(r.half?' · '+r.half:'');
+}
+function ticket(row){
+    const p=staff(row.emp), dept=orgAt(p);
+    return `<div class="ticket"><div class="ticket-top"><div class="person">${avatar(p.name)}<div><strong>${esc(p.name)}</strong><small>${esc(dept.dept)} · ${esc(dept.job)}</small></div></div>${tag(row.stage,row.stage==='待主管审批'?'ochre':'')}</div><h3>${esc(requestLabel(row))}</h3><small>${esc(requestPeriod(row))}</small><p>${esc(row.reason)}</p></div>`;
+}
+function nextApproval(){
+    const row=state.requests.find(r=>r.stage==='待 HR 复核')||pending()[0];
+    if(!row)return note('本批申请已全部处理完毕。')+button('查看办理结果','go','approvals','primary');
+    const label=row.stage==='待主管审批'?'模拟主管审批':'模拟 HR 复核';
+    return ticket(row)+progress(row)+`<button ${attrs('review',row.id)} class="primary focus-action">${label} ${icon('next')}</button>`;
+}
+function casePlot(){
+    const n=sample.cases.length;
+    const amounts=categories.map(k=>sample.cases.filter(c=>c.status===k).length);
+    const cut1=amounts[0]/n*100,cut2=(amounts[0]+amounts[1])/n*100;
+    const rings=`conic-gradient(${caseColors[0]} 0 ${cut1}%,${caseColors[1]} ${cut1}% ${cut2}%,${caseColors[2]} ${cut2}% 100%)`;
+    const legend=categories.map((c,i)=>`<button ${attrs('caseType',c)}><span class="dot" style="background:${caseColors[i]}"></span>${c}<b>${amounts[i]} 人</b></button>`).join('');
+    const rows=departments.map(d=>[d,sample.cases.filter(c=>orgAt(staff(c.emp)).dept===d).length]);
+    return `<div class="plate"><div class="donut" style="background:${rings}"><div><strong>${n}</strong><small>初始异常</small></div></div><div class="legend">${legend}</div></div>`+
+        barRows(rows,'caseDept',' 人')+`<p class="tip">本批已办结 ${n-unfinished().length} 张，仍有 ${unfinished().length} 张待跟进。</p>`;
+}
+function barRows(rows,action,unit){
+    const max=Math.max(...rows.map(r=>r[1]),1);
+    return rows.map(([label,value])=>`<button class="barrow" ${attrs(action,label)}><span class="name">${label}</span><span class="bar"><i style="width:${value/max*100}%"></i></span><b>${unit==='%'?pct(value):value+unit}</b></button>`).join('');
+}
+function overview(){
+    const reviews=state.requests.filter(r=>r.stage==='待 HR 复核').length;
+    const q=sample.reports['2026Q3'],v=q['销售部'];
+    const numbers=departments.map(n=>[n,q[n].turnover]).sort((a,b)=>b[1]-a[1]);
+    return title('工作总览','启航智能科技有限公司 · 2026 年 12 月 9 日',button('发起年假申请','newRequest','','primary'))+
+    '<div class="stats">'+
+    metric('在职员工',sample.people.length,'查看 4 个部门的员工档案','people')+
+    metric('待主管审批',pending().length,reviews+' 笔待 HR 复核','approvals')+
+    metric('未结工单',unfinished().length,'来自 74 条考勤异常','cases','attention')+
+    metric('季度离职率',pct(q['全公司'].turnover),'2026 年第三季度','analysis')+'</div>'+
+    '<div class="columns">'+
+    panel('假勤审批',nextApproval(),button('全部申请','go','approvals','textbtn'))+
+    panel('考勤异常分布',casePlot(),button('核查工单','go','cases','textbtn'))+'</div>'+
+    panel('第三季度人员流动',`<div class="overview-bottom"><div><div class="metric-big">销售部 · ${pct(v.turnover)}</div><p>销售部平均在岗 ${v.avg_hc} 人，本季离职 ${v.exits} 人，其中 ${v.voluntary} 人主动离职。可切换部门，核对人数变动与上季度差异。</p></div><div>${barRows(numbers,'departmentReport','%')}</div></div>`,button('查看经营分析','departmentReport','销售部','textbtn'));
+}
+
+// Pending leave reserves the entitlement. Approval moves the same units from reserved to used.
+function leaveBalance(id){
+    const p=staff(id);
+    let used=p.used,held=0;
+    for(const r of state.requests.filter(r=>r.emp===id&&r.kind==='年假')){
+        if(r.stage==='待主管审批')held+=r.units;
+        if(['待 HR 复核','已复核'].includes(r.stage))used+=r.units;
+    }
+    return {quota:p.quota,used,held,left:p.quota-used-held};
+}
+function balanceBox(id){
+    const b=leaveBalance(id);
+    return mini([['年假额度',b.quota+' 天'],['已用',b.used+' 天'],['待审占用',b.held+' 天'],['可用',b.left+' 天']]);
+}
+function approvalList(){
+    const rows=state.requests.map(r=>{
+        const p=staff(r.emp);
+        return `<div class="record">${avatar(p.name)}<div class="meta"><b>${esc(p.name)} · ${esc(requestLabel(r))}</b><small>${esc(r.id)} · ${esc(requestPeriod(r))}</small></div>${tag(r.stage,r.stage==='待主管审批'?'ochre':'')}${button(r.stage.startsWith('待')?'办理':'详情','review',r.id)}</div>`;
+    }).join('');
+    return title('假勤审批','在同一个页面体验员工提交、主管审批和 HR 复核。',button('发起年假申请','newRequest','','primary'))+
+        panel('假勤申请',rows)+note('当前使用演示角色。申请、审批和复核均为本页模拟操作。');
+}
+function review(id){
+    const r=state.requests.find(x=>x.id===id);
+    const p=staff(r.emp),leader=staff(orgAt(p).manager)?.name||'部门主管';
+    const trail=[['提交人',p.name+' · '+r.submitted],['直属主管',leader]];
+    if(r.stage!=='待主管审批')trail.push(['审批意见',r.comment]);
+    if(r.audit)trail.push(['HR 复核',r.audit]);
+    const leave=r.kind==='年假'?balanceBox(p.id):'';
+    const fix=r.kind==='补卡'?facts([['原始打卡',r.raw.map(t=>t?t.slice(11):'缺卡').join(' 至 ')],['申请补卡',r.hours.map(t=>t.slice(11)).join(' 至 ')] ]):'';
+    let controls='';
+    if(r.stage==='待主管审批'){
+        controls=note(r.kind==='年假'?'年假提交时已占用额度。通过后转为已用，退回则释放额度。':'根据申请记录核对工作安排，选择模拟审批结果。')+
+            actions(button('退回补充材料','return',id)+button('主管通过','approve',id,'primary'));
+    }else if(r.stage==='待 HR 复核'){
+        const options=r.kind==='补卡'?['已核对补卡时段与外勤记录','已核对部门证明']:['已核对排班和假期记录','已复核工作交接安排'];
+        controls=field('verification','复核意见',options)+actions(button('稍后复核','close')+button('HR 复核通过','verify',id,'primary'));
+    }else{
+        controls=actions(button('返回申请列表','go','approvals')+button('去核查工单','go','cases','primary'));
+    }
+    openModal(r.stage+' · '+id,ticket(r)+progress(r)+leave+fix+facts(trail)+controls);
+}
+function handleApproval(act,id){
+    const r=state.requests.find(x=>x.id===id);
+    if(r.stage==='待主管审批'&&act==='approve'){
+        r.stage='待 HR 复核';r.comment='已核对申请时段和交接安排，同意。';
+    }else if(r.stage==='待主管审批'&&act==='return'){
+        r.stage='已退回';r.comment='请补充对应时段的证明或交接说明。';
+    }else if(r.stage==='待 HR 复核'&&act==='verify'){
+        r.audit=byId('verification').value;r.stage='已复核';
+    }else return;
+    render();review(id);
+}
+function newRequest(){
+    const emp='QH0002';
+    const own=state.requests.filter(r=>r.new&&r.stage!=='已退回');
+    const days=['2026-12-15','2026-12-16','2026-12-17'].filter(d=>!own.some(r=>r.day===d));
+    if(!days.length){
+        openModal('年假已提交',note('本次体验的三个可选工作日均已提交申请。可在列表继续审批，或重置演示。')+actions(button('查看申请','go','approvals','primary')));
+        return;
+    }
+    openModal('模拟员工申请年假',`<div class="person">${avatar('陈思雨')}<div><strong>陈思雨</strong><small>销售部 · QH0002</small></div></div>`+
+        balanceBox(emp)+field('request-day','申请日期',days)+
+        field('request-half','请假时段',['前半班','后半班','全天'])+
+        field('request-reason','模拟事由',['个人事务，已安排客户跟进交接。','家庭安排，已与同组同事确认代班。'])+
+        note('半班按 0.5 天计。提交后，可继续以主管身份审批这张申请。')+
+        actions(button('取消','close')+button('提交申请','submit','','primary')));
+}
+function submitRequest(){
+    const half=byId('request-half').value,day=byId('request-day').value;
+    const units=half==='全天'?1:.5;
+    if(leaveBalance('QH0002').left<units)return;
+    const id='SQ-'+String(9+state.requests.filter(r=>r.new).length).padStart(5,'0');
+    state.requests.unshift({id,emp:'QH0002',kind:'年假',new:true,submitted:'2026-12-09',units,day,end:day,half,
+        stage:'待主管审批',reason:byId('request-reason').value});
+    render();review(id);
+}
+
+
+const snapshotDates=['2026-09-30','2026-10-01','2026-12-09'];
+function directory(cases){
+    const f=state.filters;
+    const filters=`<div class="toolbar"><input type="search" id="query" placeholder="查姓名、工号或班组" aria-label="查姓名、工号或班组" autocomplete="off" maxlength="40" value="${esc(f.term)}">`+
+      select('department','部门',[['','全部部门'],...departments],f.department)+
+      (cases?select('category','异常类型',[['','全部异常'],...categories],f.category)+select('status','处理状态',[['','全部状态'],'待处理','处理中','已办结'],f.status):select('asOf','组织归属日期',snapshotDates,state.date))+
+      button('清除筛选','clear')+'</div>';
+    const heading=cases?title('考勤核查',`12 月 9 日共 ${state.cases.length} 张工单，已办结 ${state.cases.length-unfinished().length} 张。`,button('查看跨日夜班','night')):
+       title('员工档案','切换日期，查看员工当时所属的部门、班组和岗位。',button('查看调岗案例','person','QH0008','primary'));
+    return heading+panel(cases?'异常工单':'在职花名册', filters+'<div id="records">'+records(cases)+'</div>',
+        cases?tag(unfinished().length+' 张未结','ochre'):tag('组织归属日 · '+state.date));
+}
+function records(cases){
+    const f=state.filters,key=f.term.trim().toLowerCase();
+    const source=cases?state.cases:sample.people;
+    const rows=[];
+    for(const row of source){
+        const p=cases?staff(row.emp):row,h=orgAt(p,cases?'2026-12-09':state.date);
+        if(!h||f.department&&f.department!==h.dept)continue;
+        if(key&&![p.name,p.id,h.team].some(v=>v.toLowerCase().includes(key)))continue;
+        if(cases&&((f.status&&row.state!==f.status)||(f.category&&row.status!==f.category)))continue;
+        rows.push({row,p,h});
+    }
+    if(!rows.length)return '<div class="empty">没有符合条件的记录。请修改条件或清除筛选。</div>';
+    const pages=Math.ceil(rows.length/10),page=f.page=Math.min(pages,Math.max(1,f.page));
+    const body=rows.slice((page-1)*10,page*10).map(({row:r,p,h})=>{
+        const a=cases?p.name+' · '+r.status:p.name+' · '+p.id;
+        const b=cases?[p.id,h.dept,h.team,r.owner+' 跟进',r.due.slice(5)+' 截止']:[h.dept,h.team,h.job];
+        const opts=cases?tag(r.state,r.state==='已办结'?'':r.state==='处理中'?'steel':'ochre')+button(r.state==='已办结'?'详情':'核查','case',p.id):button('查看档案','person',p.id);
+        return `<div class="record">${avatar(p.name)}<div class="meta"><b>${esc(a)}</b><small>${esc(b.join(' · '))}</small></div>${opts}</div>`;
+    }).join('');
+    return `<small>共 ${rows.length} 条</small>${body}<div class="pager">${page>1?button('上一页','paginate',page-1):''}<span>${page} / ${pages}</span>${page<pages?button('下一页','paginate',page+1):''}</div>`;
+}
+function personDetail(id){
+    const p=staff(id);
+    const history=p.history.map(h=>[h.day,h.dept,h.job,staff(h.manager)?.name||'—']);
+    const selected=orgAt(p,state.date);
+    openModal(p.name+' · '+p.id,tag('组织归属日 · '+state.date)+facts([['入职日期',p.joined],['所属部门',selected.dept+' · '+selected.team],['岗位',selected.job],['直属主管',staff(selected.manager)?.name||'未指定']])+
+        '<h3>任职历史</h3>'+table(['生效日','部门','岗位','主管'],history)+
+        (p.history.length>1?note('9 月底，该员工计入生产部。10 月 1 日起，他计入销售部。可在花名册选择不同日期核对。'):'')+
+        '<h3>当前年假余额</h3>'+balanceBox(id)+actions(button('返回花名册','close','', 'primary')));
+}
+const stamp=t=>t?t.slice(5,16).replace('T',' '):'缺卡';
+const clockSpan=(a,b)=>stamp(a)+' 至 '+stamp(b);
+function nightDetail(){
+    const n=sample.night;
+    openModal('夜班核对 · 郑子墨',tag('生产部 · 装配夜班')+
+      facts([['考勤归属日','2026-12-08'],['计划班次',clockSpan(...n.expected)],['实际打卡',clockSpan(n.rawIn,n.rawOut)],['判定',n.status==='normal'?'正常出勤':'需复核']])+
+      note('12 月 9 日清晨的签退属于 12 月 8 日开始的夜班。按班次起始日配对，这名员工无须补卡。')+actions(button('返回工单','close','','primary')));
+}
+const handling=[
+    ['排班未同步','已与班组核对，登记排班修正需求。'],
+    ['外勤或出差','已核实外勤安排，已登记凭证。'],
+    ['漏打卡','已核对补卡审批记录。'],
+    ['实际迟到或早退','已与主管、员工双方确认，保留原始记录。']
+];
+function inspectCase(id){
+    const c=state.cases.find(v=>v.emp===id),p=staff(id),h=orgAt(p);
+    const summary=tag(c.status,'ochre')+' '+tag(c.state,'steel')+
+        facts([['员工',p.name+' · '+p.id],['部门班组',h.dept+' · '+h.team],['排班',c.shift+' · '+clockSpan(...c.expected)],['原始打卡',clockSpan(c.cin,c.cout)]]);
+    let controls;
+    if(c.state==='已办结'){
+        controls=facts([['负责人',c.owner],['期限',c.due],['核查原因',c.cause],['处理结果',c.result]])+actions(button('重新打开','reopen',id)+button('完成','close','','primary'));
+    }else{
+        const owner=sample.cases.find(v=>v.emp===id).owner;
+        controls=field('owner','指派负责人',[...new Set([owner,'HR 运营组','考勤专员'])],c.owner)+
+            field('due','核查期限',['2026-12-10','2026-12-11','2026-12-14'],c.due)+
+            field('cause','选择模拟核查结论',[['待核实','待核实'],...handling.map(([k])=>k)],c.cause)+
+            '<div id="caseFeedback" aria-live="polite">'+causeText(c.cause)+'</div>'+
+            actions(button('保存为处理中','inProgress',id)+button('确认办结','finish',id,'primary'));
+    }
+    openModal('考勤核查 · '+p.name,summary+controls);
+}
+function causeText(v){
+    const result=handling.find(row=>row[0]===v);
+    return note(result?result[1]+' 本次演示保留原始打卡。':'请选择模拟核查结论后办结，或先指派负责人跟进。');
+}
+function saveCase(act,id){
+    const c=state.cases.find(v=>v.emp===id);
+    if(act==='reopen'){
+        c.state='处理中';c.result='';c.cause='待核实';
+    }else{
+        const cause=byId('cause').value,result=handling.find(row=>row[0]===cause);
+        if(act==='finish'&&!result){
+            byId('caseFeedback').innerHTML=note('请先选择一项已核实的原因。','amber');
+            byId('cause').focus();return;
+        }
+        Object.assign(c,{cause,owner:byId('owner').value,due:byId('due').value,
+          result:result?.[1]||'',state:act==='finish'?'已办结':'处理中'});
+    }
+    sheet.close();render();
+    toast(staff(id).name+'的工单'+(act==='reopen'?'已重新打开':c.state==='已办结'?'已办结':'已分派')+'，剩余 '+unfinished().length+' 张未结。');
+}
+
+
+function analysisPage(){
+    const {quarter,dept}=state,all=sample.reports[quarter],q=all[dept];
+    const prev=sample.reports['2026Q2'][dept],diff=q.turnover-prev.turnover;
+    const line=quarter==='2026Q3'?'较上季'+(Math.abs(diff)<.005?'持平':(diff>0?'增加':'减少')+Math.abs(diff).toFixed(2)+' 个百分点'):'第二季度对比基准';
+    const ranking=departments.map(name=>[name,all[name].turnover]).sort((a,b)=>b[1]-a[1]);
+    const noteText=quarter==='2026Q3'&&dept==='销售部'?
+        '离职率从 10.00% 升至 16.67%，同期销售达成率为 90%。建议先按团队、司龄和离职原因拆分 12 名主动离职员工，再与提成变化、目标调整及访谈记录交叉核对。现有数据不足以认定经理责任。':
+        `${dept}本季主动离职 ${q.voluntary} 人，其他离职 ${q.exits-q.voluntary} 人。可按司龄和岗位复核离职集中程度，再向业务经理了解人员变动背景。`;
+    const flow=facts([['期初人数',q.opening+' 人'],['入职 / 离职',q.hires+' 人 / '+q.exits+' 人'],['调入 / 调出',q.transfer_in+' 人 / '+q.transfer_out+' 人'],['期末人数',q.closing+' 人']])+
+        note(`平均人数 =（${q.opening} + ${q.closing}）÷ 2 = ${fmt(q.avg_hc)} 人。离职率 = ${q.exits} ÷ ${fmt(q.avg_hc)} × 100% = ${pct(q.turnover)}。`);
+    return title('经营分析','2026 年季度案例 · 选择部门或点击下方横条切换分析范围。',button('查看销售部第三季度','departmentReport','销售部'))+
+      '<div class="toolbar">'+select('reportDept','分析范围',['全公司',...departments],dept)+segment('quarter',['2026Q2','2026Q3'],quarter)+'</div>'+
+      '<div class="stats">'+metric('离职率',pct(q.turnover),line,'','attention')+metric('主动离职率',pct(q.voluntary_rate),q.voluntary+' 人主动离职')+
+       metric('平均人数',fmt(q.avg_hc),'期初与期末的平均数')+
+       (q.target?metric('销售达成率',pct(q.attainment),`实际 ${fmt(q.actual)} 万 / 目标 ${fmt(q.target)} 万`):metric('人均培训费用',fmt(q.training_per_head)+' 元','季度培训费用 ÷ 平均人数'))+'</div>'+
+      '<div class="columns">'+panel(dept+' · 人数变动',flow)+panel('各部门离职率',barRows(ranking,'reportBar','%')+note(noteText))+'</div>'+
+      panel('留任情景测算',field('retain','假设本季留住了多少名原计划主动离职的员工？',Array.from({length:Math.min(q.voluntary,6)+1},(_,i)=>[String(i),i+' 人']),'1')+
+        '<div id="resultPreview" aria-live="polite">'+scenario(1)+'</div>'+
+        '<p class="tip">其他入职和调动保持不变。测算同时调整离职人数与期末人数，仅供比较。</p>')+
+      '<p class="tip">本页使用独立季度模拟台账，与 12 月花名册、假勤体验分别演示。</p>';
+}
+function scenario(n){
+    const q=sample.reports[state.quarter][state.dept],avg=(q.opening+q.closing+n)/2,rate=(q.exits-n)/avg*100;
+    return mini([['期末人数',q.closing+n+' 人'],['离职人数',q.exits-n+' 人'],['调整后离职率',pct(rate)],['降低幅度',(q.turnover-rate).toFixed(2)+' 个百分点']]);
+}
+const modules=[
+    ['people','招聘决策','调整月度工时需求，测算招聘后的产能缺口。'],
+    ['org','组织诊断','缩短流程等待时间，核对交期确认速度。'],
+    ['wallet','薪酬福利','识别薪酬低于职级下限的员工，测算调薪预算。'],
+    ['analysis','绩效管理','对比两套奖金预算下的个人分配结果。'],
+    ['learn','人才发展','盘点关键岗位的继任人选和应急安排。'],
+    ['risk','员工关系','查阅风险台账，确定核查证据和负责人。'],
+    ['home','HR 数据分析','对比季度离职率，测算留任对团队的影响。']
+];
+function toolsPage(){
+    return title('专业工具','每个模块选取一个独立的业务案例，点击即可试算或查看依据。')+
+      '<div class="module-grid">'+modules.map(([ico,name,desc],i)=>
+       `<button class="module" ${attrs('tool',i+1)}>${icon(ico)}<span><b>00${i+1}　${esc(name)}</b><small>${esc(desc)}</small></span><i>›</i></button>`).join('')+'</div>';
+}
+function toolOpen(i){
+    if(i===7){navigate('analysis');return;}
+    const choices=[
+      ['月度工时需求',[['2100','2,100 小时'],['1820','1,820 小时'],['2380','2,380 小时']]],
+      ['各环节等待时间缩短比例',['0%','25%','50%','75%']],
+      ['本次调薪覆盖范围',['全部职级','G3','G4']],
+      ['季度奖金池',[['bonus','12 万元'],['scenario','10.2 万元']]],
+      ['关键岗位',sample.positions.map(p=>[p.id,p.job])],
+      ['待核查项目',sample.risks.map(r=>[r.risk_id,r.risk_id+' · '+r.category])]
+    ];
+    const [label,opts]=choices[i-1];
+    const first=Array.isArray(opts[0])?opts[0][0]:opts[0];
+    openModal('00'+i+' · '+modules[i-1][1],field('toolChoice',label,opts,first)+
+        `<div id="toolResult" data-tool="${i}" aria-live="polite">${calculate(i,first)}</div>`+
+        actions(button('返回专业工具','close','','primary')));
+}
+function calculate(i,v){
+    if(i===1){
+        const {inputs:x,out,rates}=sample.recruitment,hc=x.current-x.leaving+out.planned_hires,cap=hc*x.hours_per_person;
+        const gap=Number(v)-cap;
+        return mini([['拟招聘',out.planned_hires+' 人'],['到岗后人数',hc+' 人'],[gap>=0?'工时缺口':'富余工时',Math.abs(gap)+' 小时']])+
+        facts([['在岗及离职计划',`现有 ${x.current} 人，预计离职 ${x.leaving} 人`],['已批编制',x.approved_hc+' 人'],['月度产能',`${hc} 人 × ${x.hours_per_person} 小时 = ${fmt(cap)} 小时`],['拟招聘年成本',fmt(out.annual_labor_cost)+' 元'],['招聘预算',fmt(x.annual_budget)+' 元'],['面试通过率',pct(rates.passed.rate*100)]])+
+        note(gap>0?`按现有编制招满后仍缺 ${gap} 小时，约合 ${fmt(gap/x.hours_per_person)} 人的工作量。应先评估任务优先级、内部调配和编制预算。`:'预计到岗后能够覆盖这部分工作量，仍需确认到岗时间。');
+    }
+    if(i===2){
+        const rows=sample.steps,rate=parseInt(v,10)/100;
+        const sum=k=>rows.reduce((a,r)=>a+r[k],0),total=sum('total')-rate*sum('waiting');
+        return mini([['原耗时',sum('total')+' 小时'],['调整后',fmt(total)+' 小时'],['合计目标',sum('target')+' 小时']])+
+          table(['环节','处理时间','原等待','调整后等待'],rows.map(r=>[r.name,fmt(r.processing),fmt(r.waiting),fmt(r.waiting*(1-rate))]))+
+          note('表中单位为小时。库存确认和经理审核原先合计等待 7.5 小时，优先核实信息传递和审批安排。');
+    }
+    if(i===3){
+        const rows=sample.pay.filter(p=>v==='全部职级'||p.grade===v);
+        const amount=rows.reduce((total,p)=>total+p.gap,0);
+        return mini([['低于下限',rows.filter(p=>p.gap>0).length+' 人'],['月增预算',fmt(amount)+' 元'],['年增预算',fmt(amount*12)+' 元']])+
+        table(['编号','职级','固定月薪','薪酬区间','补差'],rows.map(p=>[p.id,p.grade,fmt(p.fixed),fmt(p.min)+'–'+fmt(p.max),fmt(p.gap)]))+
+        note('预算按补齐薪酬区间下限测算，暂未计入其他成本。高于上限的个案需结合岗位变化单独复核。');
+    }
+    if(i===4){
+        const total=sample.performance.reduce((a,r)=>a+r[v],0);
+        return mini([['纳入分配',sample.performance.length+' 人'],['合计奖金',fmt(total)+' 元']])+
+        table(['员工','岗位','得分','等级','奖金（元）'],sample.performance.map(p=>[p.id,p.job,p.final,p.grade,fmt(p[v])]))+
+        note('切换奖金池可对照同一组绩效结果的两套预算分配。实际发放前还需人工复核。');
+    }
+    if(i===5){
+        const p=sample.positions.find(r=>r.id===v),list=a=>a.join('、')||'暂无';
+        return facts([['岗位',p.job],['可立即接任',list(p.now)],['近期培养',list(p.soon)],['长期储备',list(p.later)],['负责人',p.owner],['应急安排',p.backup]])+
+            note(p.now.length?'建议安排代理演练，确认关键任务交接与授权边界。':'暂无可即时接任的人选，优先明确临时代理人及后备培养计划。',p.now.length?'':'amber');
+    }
+    const r=sample.risks.find(row=>row.risk_id===v);
+    return tag(r.level+' · '+r.score+' 分','ochre')+facts([['范围',r.department],['待核事项',r.description],['核查材料',r.evidence],['负责人',r.owner],['期限',r.due]])+
+        note('风险等级用于安排核查顺序，具体情况须由负责人核实。');
+}
+
+
+function guide(){
+    openModal('两分钟体验启航人事',tag('500 人模拟企业 · 无需登录')+
+      '<ol class="ledger"><li><b>假勤审批</b>　通过陈思雨的两天年假，再做 HR 复核，观察占用额度如何转为已用。</li><li><b>考勤核查</b>　选择一张工单，核对排班和打卡，选择模拟结论后办结。</li><li><b>经营分析</b>　查看销售部第三季度离职率，试算留住两人后的变化。</li></ol>'+
+      note('本页展示 V7.2 的部分业务流程和七个专业案例。所有人员、数据与角色均为虚构。操作仅在当前页面生效，刷新或重置即可还原。')+
+      '<p>真实账号、权限校验、多人审批和数据保存需运行服务端版本。请勿输入真实员工信息。</p>'+
+      actions(button('直接看分析','departmentReport','销售部')+button('开始体验审批','go','approvals','primary')));
+}
+function render(){
+    byId('nav').innerHTML=navBar();
+    const views={home:overview,approvals:approvalList,cases:()=>directory(true),people:()=>directory(false),analysis:analysisPage,tools:toolsPage};
+    byId('workspace').innerHTML=views[state.page]();
+}
+document.addEventListener('click',e=>{
+    const t=e.target.closest('[data-do]');if(!t)return;
+    const k=t.dataset.do,v=t.dataset.value;
+    switch(k){
+        case 'go': navigate(v);break;
+        case 'close':sheet.close();break;
+        case 'guide':guide();break;
+        case 'reset':openModal('重置本次体验',note('清空本页的模拟操作并恢复全部初始案例。')+
+            actions(button('取消','close')+button('确认重置','confirmReset','','primary')));break;
+        case 'confirmReset':state=newState();navigate('home');toast('已恢复初始案例。');break;
+        case 'caseType':navigate('cases',{category:v});break;
+        case 'caseDept':navigate('cases',{department:v});break;
+        case 'departmentReport':state.dept=v;state.quarter='2026Q3';navigate('analysis');break;
+        case 'reportBar':state.dept=v;render();break;
+        case 'quarter':state.quarter=v;render();break;
+        case 'review':review(v);break;
+        case 'return':case 'approve':case 'verify':handleApproval(k,v);break;
+        case 'newRequest':newRequest();break;
+        case 'submit':submitRequest();break;
+        case 'clear':if(state.page==='people')state.date='2026-12-09';navigate(state.page);break;
+        case 'paginate':state.filters.page=Number(v);render();window.scrollTo(0,0);break;
+        case 'person':personDetail(v);break;
+        case 'night':nightDetail();break;
+        case 'case':inspectCase(v);break;
+        case 'inProgress':case 'finish':case 'reopen':saveCase(k,v);break;
+        case 'tool':toolOpen(Number(v));break;
+    }
+});
+document.addEventListener('input',e=>{
+    if(e.target.id!=='query')return;
+    state.filters.term=e.target.value;state.filters.page=1;
+    byId('records').innerHTML=records(state.page==='cases');
+});
+document.addEventListener('change',e=>{
+    const {id,value}=e.target;
+    switch(id){
+        case 'department':case 'category':case 'status':
+            state.filters[id]=value;state.filters.page=1;render();break;
+        case 'asOf':state.date=value;state.filters.page=1;render();break;
+        case 'reportDept':state.dept=value;render();break;
+        case 'retain':byId('resultPreview').innerHTML=scenario(Number(value));break;
+        case 'cause':byId('caseFeedback').innerHTML=causeText(value);break;
+        case 'toolChoice':{
+            const result=byId('toolResult');
+            result.innerHTML=calculate(Number(result.dataset.tool),value);break;
+        }
+    }
+});
+render();
+
+</script>
+</body>
+</html>
